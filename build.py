@@ -64,6 +64,13 @@ def markdown(tekst):
         if len(fotos) > 1 and all(fotos):
             uit.append('<div class="tekst-fotos">%s</div>' % ''.join('<figure class="tekst-foto"><img src="%s" alt="%s" loading="lazy"></figure>' % (e(f.group(2)), e(f.group(1))) for f in fotos))
             continue
+        # knop: [[Tekst op de knop]](https://...)
+        mk = re.fullmatch(r'\[\[([^\]]+)\]\]\(([^)\s]+)\)', blok.strip())
+        if mk:
+            extern = mk.group(2).startswith('http')
+            uit.append('<p class="tekst-knop"><a class="btn btn-geel btn-groot" href="%s"%s>%s</a></p>' % (
+                e(mk.group(2)), ' target="_blank" rel="noopener"' if extern else '', e(mk.group(1))))
+            continue
         mf = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)\)', blok.strip())
         if mf:
             onder = '<figcaption>%s</figcaption>' % e(mf.group(1)) if mf.group(1) else ''
