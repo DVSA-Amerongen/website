@@ -320,3 +320,5 @@ main{flex:1}
 @media (max-width:760px){.tvdw{grid-template-columns:minmax(0,1fr);padding:20px;gap:22px}.tvdw-video video{max-height:none}}
 .poster-dia{display:flex;align-items:center;justify-content:center;height:100%;background:#0A2463}
 .poster-dia img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.tekst-knop{margin:28px 0}
+.artikel .tekst-knop a,.artikel .tekst-knop a:hover{color:var(--navy);text-decoration:none}
