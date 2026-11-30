@@ -322,3 +322,10 @@ main{flex:1}
 .poster-dia img{height:100%;width:auto;max-width:100%;object-fit:contain}
 .tekst-knop{margin:28px 0}
 .artikel .tekst-knop a,.artikel .tekst-knop a:hover{color:var(--navy);text-decoration:none}
+.dbmn-rij{grid-template-columns:36px minmax(0,1fr) 40px 44px 52px;position:relative}
+.dbmn-rij.st-kampioen>span:first-child,.dbmn-rij.st-nacompetitie>span:first-child,.dbmn-rij.st-degradatie>span:first-child{border-left:4px solid;padding-left:8px;margin-left:-12px}
+.dbmn-rij.st-kampioen>span:first-child{border-left-color:#1F9D55}.dbmn-rij.st-nacompetitie>span:first-child{border-left-color:#F08C00}.dbmn-rij.st-degradatie>span:first-child{border-left-color:#D64545}
+@media(max-width:600px){.dbmn-rij{font-size:15px;gap:8px;grid-template-columns:30px minmax(0,1fr) 28px 34px 40px}}
+.dbmn-rij.eigen>span:first-child{margin-left:-12px}
+.dbmn-legenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
+.dbmn-legenda i.st-kampioen{background:#1F9D55}.dbmn-legenda i.st-nacompetitie{background:#F08C00}.dbmn-legenda i.st-degradatie{background:#D64545}

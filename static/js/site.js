@@ -108,3 +108,22 @@
     if (h) filter.querySelectorAll('button').forEach(function (b) { if (b.dataset.filter.toLowerCase().replace(/[^a-z0-9]+/g, '-') === h) b.click(); });
   }
 })();
+
+// Stand DC DVSA uit TeamBeheer (via /api/dbmn-stand), wordt elk uur ververst
+(function () {
+  var el = document.querySelector('[data-dbmn-stand]');
+  if (!el) return;
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  fetch('/api/dbmn-stand').then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (d) {
+    if (!d.stand || !d.stand.length) throw new Error();
+    var s = document.querySelector('[data-veld=dbmn-seizoen]');
+    if (s && d.seizoen) s.textContent = 'Seizoen 20' + d.seizoen.replace('-', '/20');
+    var eigen = (el.dataset.team || '').toLowerCase();
+    el.innerHTML = '<div class="rij dbmn-rij rijkop"><span>#</span><span>Team</span><span>W</span><span>P</span><span>Gem.</span></div>' + d.stand.map(function (r) {
+      var mijn = r.team.toLowerCase() === eigen;
+      return '<div class="rij dbmn-rij' + (mijn ? ' eigen' : '') + (r.status ? ' st-' + r.status : '') + '"><span>' + esc(r.positie) + '</span><span>' + esc(r.team) + '</span><span>' + esc(r.gespeeld) + '</span><span style="font-weight:700">' + esc(r.punten) + '</span><span>' + esc(String(r.gemiddeld).replace('.', ',')) + '</span></div>';
+    }).join('');
+  }).catch(function () {
+    el.innerHTML = '<p class="laden">De stand is even niet beschikbaar. Bekijk hem op <a class="link" href="https://www.dbmn.nl/competitie/" target="_blank" rel="noopener">dbmn.nl</a>.</p>';
+  });
+})();

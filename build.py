@@ -580,11 +580,15 @@ def dc_dvsa():
     inhoud += '''<section class="sectie"><div class="wrap raster r3">
 <div class="kaart"><span class="label blauw">Wanneer</span><span class="groot" style="font-size:32px;margin:6px 0">Vrijdagavond</span><p class="tekst-2" style="margin:0">Vanaf 19:00 is de kantine open en staan de borden klaar.</p></div>
 <div class="kaart"><span class="label blauw">Waar</span><span class="groot" style="font-size:32px;margin:6px 0">Kantine DVSA</span><p class="tekst-2" style="margin:0">{sp}, {adres} in Amerongen. Gewoon binnenlopen.</p></div>
-<div class="kaart"><span class="label blauw">Competitie</span><span class="groot" style="font-size:32px;margin:6px 0">Seizoen 2026/2027</span><p class="tekst-2" style="margin:0">DC DVSA speelt in de regionale competitie. De stand komt hier uit TeamBeheer.</p></div>
+<div class="kaart"><span class="label blauw">Competitie</span><span class="groot" style="font-size:32px;margin:6px 0">Seizoen 2026/2027</span><p class="tekst-2" style="margin:0">DC DVSA speelt in divisie 1B van de Dartsbond Midden Nederland.</p></div>
 </div></section>
+<section class="sectie" style="padding-top:0"><div class="wrap"><div class="kaart">
+<div class="sectie-kop" style="margin-bottom:6px"><h2 style="font-size:30px">Stand divisie 1B</h2><span data-veld="dbmn-seizoen" style="color:var(--grijs);font-size:15px">Dartsbond Midden Nederland</span></div>
+<div data-dbmn-stand data-team="DC DVSA"><p class="laden">Stand laden…</p></div>
+<p style="font-size:14px;color:var(--grijs);margin:10px 0 0">W = gespeelde wedstrijden · P = punten · Gem. = punten per wedstrijd. <span class="dbmn-legenda"><i class="st-kampioen"></i>kampioen <i class="st-nacompetitie"></i>nacompetitie <i class="st-degradatie"></i>degradatie</span> · Bron: <a class="link" href="https://www.dbmn.nl/competitie/" target="_blank" rel="noopener">dbmn.nl</a></p>
+</div></div></section>
 <section class="sectie"><div class="wrap raster zij">
-<div class="kaart"><span class="groot">Verslagen</span>{versl}<a class="link" href="/nieuws/" style="display:block;margin-top:10px">Alle dartsverslagen →</a>
-<div style="border-top:2px solid var(--lijn);margin-top:18px;padding-top:16px"><span class="groot" style="font-size:24px">Stand</span><p class="tekst-2" style="font-size:15px">De actuele stand van seizoen 2026/2027 komt hier, rechtstreeks uit TeamBeheer.</p></div></div>
+<div class="kaart"><span class="groot">Verslagen</span>{versl}<a class="link" href="/nieuws/" style="display:block;margin-top:10px">Alle dartsverslagen →</a></div>
 <div class="geel-kaart"><span class="groot">Zin om mee te gooien?</span><p style="margin:10px 0 16px">Beginner of ervaren: iedereen is welkom. Kom gerust eens kijken op vrijdagavond.</p><a class="btn" style="background:var(--navy);color:#fff" href="mailto:info@dvsa.nl?subject=Meedoen%20met%20DC%20DVSA">Mail de club</a></div>
 </div></section>'''.format(sp=e(SITE['sportpark']), adres=e(SITE['adres']), versl=versl)
     schrijf('/dc-dvsa/', layout('DC DVSA – dartsclub van DVSA', inhoud, 'DC DVSA'))
