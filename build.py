@@ -550,7 +550,7 @@ def teams():
     schrijf('/teams/', layout('Teams – DVSA', inhoud, 'Teams', scripts=('site', 'sportlink')))
     # teampagina (één pagina, gevuld via de adresbalk)
     inhoud = '''<section class="hero"><div class="wrap"><div><a class="terug" href="/teams/">← Alle teams</a><h1 data-veld="teamnaam">Team</h1><p>Staf, selectie, programma, uitslagen en stand. Alles komt automatisch uit Sportlink.</p></div></div></section>
-<section class="sectie" data-veld="teamfoto-sectie" hidden style="padding-top:32px"><div class="wrap"><img data-veld="teamfoto" alt="" style="width:100%;max-height:620px;object-fit:cover;object-position:center 40%;border-radius:20px"></div></section>
+<section class="sectie" data-veld="teamfoto-sectie" hidden style="padding-top:32px"><div class="wrap"><img data-veld="teamfoto" alt="" style="display:block;width:100%;height:auto;border-radius:20px"></div></section>
 <section class="sectie" data-veld="fotos-sectie" hidden><div class="wrap"><div class="sectie-kop"><h2>Foto's</h2></div>
 <div class="fotoshow" data-veld="fotoshow"><div class="fotoshow-baan" data-veld="fotoshow-baan"></div>
 <button class="car-knop vorige" aria-label="Vorige foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
