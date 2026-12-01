@@ -1,6 +1,6 @@
 ---
 titel: Cobu Boys – DVSA 1 (4-1)
-datum: 2026-11-28
+datum: 2026-11-14
 categorie: DVSA 1
 intro: Een slap begin en grove fouten zorgden in Amersfoort voor een 4-0 ruststand. Na rust herstelde DVSA zich, maar meer dan een tegentreffer van Luuk de Vrijer zat er niet in.
 uitslag: Cobu Boys 1 | 4 – 1 | DVSA 1
