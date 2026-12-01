@@ -17,8 +17,16 @@
       "foto": "/img/teams/dvsa-o10-1jm.jpg"
     },
     {
+      "team": "DVSA O10-2JM",
+      "foto": "/img/teams/dvsa-o10-2jm.jpg"
+    },
+    {
       "team": "DVSA O14-1",
       "foto": "/img/teams/dvsa-o14-1.jpg"
+    },
+    {
+      "team": "ST DVSA/HDS O16-1JM",
+      "foto": "/img/teams/st-dvsa-hds-o16-1jm.jpg"
     },
     {
       "team": "DVSA MO13-1",
@@ -28,6 +36,10 @@
         "/img/teams/dvsa-mo13-1-peace.jpg",
         "/img/teams/dvsa-mo13-1-speelster.jpg"
       ]
+    },
+    {
+      "team": "DVSA 45+1",
+      "foto": "/img/teams/dvsa-45-1.jpg"
     }
   ]
 }
