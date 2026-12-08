@@ -5,7 +5,7 @@
 
 const TOEGESTAAN = new Set([
   'programma', 'uitslagen', 'teams', 'team-indeling', 'team-poulelijst', 'poulestand',
-  'pouleprogramma', 'poule-uitslagen', 'afgelastingen', 'commissies', 'commissie-leden', 'wedstrijd-informatie'
+  'pouleprogramma', 'poule-programma', 'poule-uitslagen', 'pouleuitslagen', 'afgelastingen', 'commissies', 'commissie-leden', 'wedstrijd-informatie'
 ]);
 
 export async function onRequest({ request, params, env }) {

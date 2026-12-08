@@ -118,20 +118,44 @@
     programma: function (el) {
       var p = { aantaldagen: +(el.dataset.dagen || 7), eigenwedstrijden: 'JA' };
       if (el.dataset.thuis) { p.thuis = 'JA'; p.uit = 'NEE'; }
-      var team = el.dataset.team;
-      return haal('programma', p).then(function (d) {
-        var rijen = lijst(d);
+      var team = el.dataset.team, code = el.dataset.code;
+      // Op een teampagina: ook het hele competitieschema van de huidige poule (rest van het seizoen)
+      var competitie = !code ? Promise.resolve([]) : haal('teams').then(function (d) {
+        var poule = huidigePoule(lijst(d).filter(function (t) { return String(v(t, 'teamcode')) === String(code); }));
+        if (!poule || !v(poule, 'poulecode')) return [];
+        return haal('poule-programma', { poulecode: v(poule, 'poulecode'), aantaldagen: 365 }).then(function (x) {
+          return lijst(x).filter(function (w) { return String(v(w, 'eigenteam')) === 'true' || teamFilter(team)(w); });
+        });
+      }).catch(function () { return []; });
+      return Promise.all([haal('programma', p), competitie]).then(function (r) {
+        var rijen = lijst(r[0]);
         if (team) rijen = rijen.filter(teamFilter(team));
-        if (!rijen.length) { el.innerHTML = '<p class="laden">Er staan deze week geen wedstrijden gepland.</p>'; return; }
+        var gezien = {};
+        rijen.forEach(function (w) { gezien[v(w, 'wedstrijdcode')] = 1; });
+        r[1].forEach(function (w) { if (!gezien[v(w, 'wedstrijdcode')]) { gezien[v(w, 'wedstrijdcode')] = 1; rijen.push(w); } });
+        rijen.sort(function (a, b) { return String(v(a, 'wedstrijddatum')).localeCompare(String(v(b, 'wedstrijddatum'))); });
+        if (!rijen.length) { el.innerHTML = '<p class="laden">' + (team ? 'Er staan voor dit team op dit moment geen wedstrijden gepland.' : 'Er staan deze week geen wedstrijden gepland.') + '</p>'; return; }
         var html = '', dag = '';
         rijen.forEach(function (w) {
           var t = datum(w), dt = dagTekst(t);
           if (dt !== dag) { dag = dt; html += '<h3 style="font-size:24px;margin:22px 0 6px">' + esc(dt) + '</h3>'; }
           var eigen = isDvsa(v(w, 'thuisteam')) ? v(w, 'thuisteam') : v(w, 'uitteam');
           var thuis = isDvsa(v(w, 'thuisteam'));
-          html += '<div class="rij prog-rij' + (eigen === 'DVSA 1' ? ' licht' : '') + '"><span class="cijfer">' + esc(tijd(w)) + '</span><span style="font-weight:700">' + esc(eigen) + '</span><span class="tegen">' + (thuis ? '' : 'uit bij ') + esc(thuis ? v(w, 'uitteam') : v(w, 'thuisteam')) + '</span><span class="veld" style="color:var(--grijs)">' + esc(thuis ? hoofdletter(v(w, 'veld')) : hoofdletter(String(v(w, 'plaats', 'accommodatie')).toLowerCase())) + '</span></div>';
+          html += '<div class="rij prog-rij' + (eigen === 'DVSA 1' ? ' licht' : '') + '"><span class="cijfer">' + esc(tijd(w)) + '</span><span style="font-weight:700">' + esc(eigen) + '</span><span class="tegen">' + (thuis ? '' : 'uit bij ') + esc(thuis ? v(w, 'uitteam') : v(w, 'thuisteam')) + '</span><span class="veld" style="color:var(--grijs)">' + esc(thuis ? hoofdletter(v(w, 'veld')) : String(v(w, 'plaats', 'accommodatie')).toLowerCase().replace(/(^|[\s-])(\S)/g, function (m, a, b) { return a + b.toUpperCase(); })) + '</span></div>';
         });
         el.innerHTML = html;
+        // Lange schema's (hele seizoen) inkorten tot 8 wedstrijden, met een knop voor de rest
+        var alleRijen = el.querySelectorAll('.prog-rij');
+        if (team && alleRijen.length > 8) {
+          var koppen = el.querySelectorAll('h3');
+          for (var i = 8; i < alleRijen.length; i++) { alleRijen[i].hidden = true; }
+          koppen.forEach(function (h) { var n = h.nextElementSibling; var zicht = false; while (n && n.tagName !== 'H3') { if (!n.hidden) zicht = true; n = n.nextElementSibling; } if (!zicht) h.hidden = true; });
+          var knop = document.createElement('button');
+          knop.className = 'link'; knop.type = 'button'; knop.style.cssText = 'background:none;border:0;padding:14px 0 0;font:inherit;font-weight:700;cursor:pointer';
+          knop.textContent = 'Toon alle ' + alleRijen.length + ' wedstrijden →';
+          knop.onclick = function () { el.querySelectorAll('[hidden]').forEach(function (x) { x.hidden = false; }); knop.remove(); };
+          el.appendChild(knop);
+        }
       });
     },
     afgelastingen: function (el) {
