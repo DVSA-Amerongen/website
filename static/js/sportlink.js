@@ -45,7 +45,12 @@
     return function (w) { var t = v(w, 'teamnaam'); return t ? t === naam : (v(w, 'thuisteam') === naam || v(w, 'uitteam') === naam); };
   }
   function hoofdletter(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
-  function uniekeTeams(d) { var gezien = {}; return lijst(d).filter(function (t) { var k = String(v(t, 'teamcode')); if (gezien[k]) return false; gezien[k] = 1; return true; }); }
+  // De huidige competitie van een team: de reguliere poule met de hoogste fase (1e, 2e, 3e fase), bij gelijke fase de nieuwste poule
+  function fase(t) { var m = (v(t, 'competitienaam') + ' ' + v(t, 'klassepoule')).match(/(\d+)e fase/i); return m ? +m[1] : 0; }
+  function score(t) { var regulier = v(t, 'competitiesoort') === 'regulier' && v(t, 'poulecode') ? 1 : 0; return [regulier, fase(t), +v(t, 'poulecode') || 0]; }
+  function beter(a, b) { var x = score(a), y = score(b); for (var i = 0; i < x.length; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; }
+  function huidigePoule(rijen) { return rijen.reduce(function (best, t) { return !best || beter(t, best) ? t : best; }, null); }
+  function uniekeTeams(d) { var volgorde = [], per = {}; lijst(d).forEach(function (t) { var k = String(v(t, 'teamcode')); if (!per[k]) { per[k] = []; volgorde.push(k); } per[k].push(t); }); return volgorde.map(function (k) { return huidigePoule(per[k]); }); }
   function persoonNaam(m) { var n = [v(m, 'voornaam'), v(m, 'tussenvoegsel'), v(m, 'achternaam')].filter(Boolean).join(' '); return n || v(m, 'naam'); }
   function afgeschermd(m) { return /afgeschermd/i.test(v(m, 'naam') + v(m, 'voornaam')); }
   var verslagenP = null;
@@ -143,14 +148,19 @@
       var naam = el.dataset.team, code = el.dataset.code;
       return haal('teams').then(function (d) {
         var rijen = lijst(d).filter(function (t) { return code ? String(v(t, 'teamcode')) === String(code) : v(t, 'teamnaam') === naam; });
-        var poule = rijen.filter(function (t) { return v(t, 'competitiesoort') === 'regulier'; })[0] || rijen[0];
+        var poule = huidigePoule(rijen);
         if (!poule) throw new Error('geen poule');
+        naam = v(poule, 'teamnaam') || naam;
         var label = el.parentNode.querySelector('[data-veld=klasse]');
         if (label) label.textContent = v(poule, 'klassepoule', 'klasse');
         return haal('poulestand', { poulecode: v(poule, 'poulecode') });
       }).then(function (d) {
         var rijen = lijst(d);
-        if (!rijen.length) { el.innerHTML = '<p class="laden">Nog geen stand beschikbaar.</p>'; return; }
+        if (!rijen.length) {
+          var m = String(naam || '').match(/M?O(\d+)/), jong = m && +m[1] <= 10;
+          el.innerHTML = '<p class="laden">' + (jong ? 'De KNVB houdt bij deze leeftijd geen stand bij. Hier draait het om plezier en leren.' : 'Nog geen stand beschikbaar.') + '</p>';
+          return;
+        }
         el.innerHTML = '<div class="rij stand-rij rijkop"><span>#</span><span>Team</span><span>G</span><span>DS</span><span>P</span></div>' + rijen.map(function (r) {
           var eigen = String(v(r, 'eigenteam')) === 'true';
           var ds = v(r, 'doelsaldo');
