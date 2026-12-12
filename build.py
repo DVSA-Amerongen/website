@@ -491,6 +491,16 @@ def nieuws_paginas():
             # staande poster of flyer: helemaal tonen, niet bijsnijden
             foto = '<img src="%s" alt="%s" style="display:block;width:100%%;max-width:520px;height:auto;margin:0 auto 24px;border-radius:16px">' % (e(n['foto']), e(n['titel']))
         concept = '<div class="concept">Dit bericht wordt nog overgezet van de oude site.</div>' if n['concept'] else ''
+        # sponsor: <naam uit sponsors.json> -> logo met link onder het bericht
+        sponsorblok = ''
+        if n.get('sponsor'):
+            sp = next((x for x in SPONSORDATA['sponsors'] if n['sponsor'].lower() in x['naam'].lower()), None)
+            if sp:
+                logo = '<img src="%s" alt="%s" style="max-height:80px;max-width:200px;object-fit:contain">' % (e(sp['logo']), e(sp['naam'])) if sp.get('logo') else '<b>%s</b>' % e(sp['naam'])
+                link = sp.get('website') or ''
+                sponsorblok = '<div class="sponsor-blok"><span class="sponsor-logo" style="background:%s">%s</span><div><span style="font-size:13px;color:var(--grijs);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Mogelijk gemaakt door</span><br><b style="font-family:var(--cond);font-size:24px">%s</b>%s</div></div>' % (
+                    e(sp.get('achtergrond') or '#fff'), ('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(link), logo)) if link else logo, e(sp['naam']),
+                    ('<br><a class="link" href="%s" target="_blank" rel="noopener">%s →</a>' % (e(link), e(re.sub(r'^https?://(www\.)?|/$', '', link)))) if link else '')
         inhoud = '''<section class="sectie" style="padding-top:40px"><div class="wrap">
 <div class="meta" style="font-size:15px"><a class="link" href="/nieuws/">← Alle nieuws</a><span class="cat {cs}">{c}</span><span>{d}</span></div>
 <h1 style="font-size:clamp(40px,6vw,72px);margin:14px 0 12px;line-height:.95">{t}</h1>
@@ -498,7 +508,7 @@ def nieuws_paginas():
 {score}
 </div></section>
 <section class="sectie" style="padding-top:36px"><div class="wrap raster zij">
-<article class="kaart artikel">{concept}{foto}{body}
+<article class="kaart artikel">{concept}{foto}{body}{sponsorblok}
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--lijn);padding-top:22px;margin-top:10px;font-size:16px"><b>Deel dit bericht</b>
 <a class="btn btn-rand" style="padding:8px 16px;text-decoration:none" href="https://wa.me/?text={wt}">WhatsApp</a>
 <a class="btn btn-rand" style="padding:8px 16px;text-decoration:none" href="https://www.facebook.com/sharer/sharer.php?u=https://www.dvsa.nl{u}">Facebook</a></div>
@@ -508,7 +518,7 @@ def nieuws_paginas():
 <a class="navy-kaart" href="{wa}"><span class="groot">Nooit meer een verslag missen?</span><p style="opacity:.88;margin:8px 0">Volg het WhatsApp-kanaal van DVSA.</p><b style="color:var(--geel)">Volg het kanaal →</b></a>
 </aside>
 </div></section>'''.format(cs=slugify(n['categorie']), c=e(n['categorie']), d=datum_nl(n['date']), t=e(n['titel']), i=e(n.get('intro', '')),
-                            score=score, concept=concept, foto=foto, body=markdown(n['body']), wt=e(n['titel'] + ' https://www.dvsa.nl' + n['url']).replace(' ', '%20'),
+                            score=score, concept=concept, foto=foto, body=markdown(n['body']), sponsorblok=sponsorblok, wt=e(n['titel'] + ' https://www.dvsa.nl' + n['url']).replace(' ', '%20'),
                             u=n['url'], meer=meer, wa=e(SITE['whatsapp']))
         schrijf(n['url'], layout('%s – DVSA' % n['titel'], inhoud, 'Nieuws', n.get('intro', ''), afbeelding=n.get('foto') or '/img/header-team.jpg'))
 
