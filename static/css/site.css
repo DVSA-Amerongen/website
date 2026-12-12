@@ -329,3 +329,6 @@ main{flex:1}
 .dbmn-rij.eigen>span:first-child{margin-left:-12px}
 .dbmn-legenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px;vertical-align:-1px}
 .dbmn-legenda i.st-kampioen{background:#1F9D55}.dbmn-legenda i.st-nacompetitie{background:#F08C00}.dbmn-legenda i.st-degradatie{background:#D64545}
+.sponsor-blok{display:flex;align-items:center;gap:20px;border:1px solid var(--lijn);border-radius:16px;padding:16px 20px;margin:28px 0 18px}
+.sponsor-blok .sponsor-logo{display:flex;align-items:center;justify-content:center;min-width:120px;min-height:80px;padding:10px 14px;border-radius:12px;border:1px solid var(--lijn-2)}
+@media(max-width:520px){.sponsor-blok{flex-direction:column;align-items:flex-start}}
