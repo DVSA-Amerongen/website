@@ -70,8 +70,9 @@
     // Volgende wedstrijd van één team (home)
     volgende: function (el) {
       var team = el.dataset.team;
-      return haal('programma', { aantaldagen: 30, eigenwedstrijden: 'JA' }).then(function (d) {
-        var w = lijst(d).filter(teamFilter(team))[0];
+      // 120 dagen vooruit, zodat ook na een winterstop of zomerstop de eerstvolgende wedstrijd verschijnt
+      return haal('programma', { aantaldagen: 120, eigenwedstrijden: 'JA' }).then(function (d) {
+        var w = lijst(d).filter(teamFilter(team)).sort(function (a, b) { return String(v(a, 'wedstrijddatum')).localeCompare(String(v(b, 'wedstrijddatum'))); })[0];
         if (!w) { el.querySelector('[data-veld=tijd]').textContent = '–'; el.querySelector('[data-veld=dag]').textContent = 'Geen wedstrijd gepland'; return; }
         var t = datum(w);
         el.querySelector('[data-veld=thuis]').textContent = v(w, 'thuisteam');
