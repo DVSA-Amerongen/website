@@ -127,3 +127,18 @@
     el.innerHTML = '<p class="laden">De stand is even niet beschikbaar. Bekijk hem op <a class="link" href="https://www.dbmn.nl/competitie/" target="_blank" rel="noopener">dbmn.nl</a>.</p>';
   });
 })();
+
+// Mailadressen staan gecodeerd in de HTML (tegen spambots); hier worden ze weer leesbaar en klikbaar
+(function () {
+  function ontcijfer(c) { try { return atob(c).split('').reverse().join(''); } catch (e) { return ''; } }
+  document.querySelectorAll('[data-m]').forEach(function (el) {
+    var adres = ontcijfer(el.getAttribute('data-m'));
+    if (!adres) return;
+    if (el.tagName === 'A') {
+      var q = el.getAttribute('data-q');
+      el.setAttribute('href', 'mailto:' + adres + (q ? '?' + q : ''));
+    } else {
+      el.textContent = adres;
+    }
+  });
+})();

@@ -284,10 +284,45 @@ def hero(titel, tekst, extra='', donker=False, terug=('/', '← Terug naar home'
         d=' donker' if donker else '', tu=terug[0], tt=terug[1], t=titel, p=tekst, x=extra)
 
 
+# Mailadressen verbergen voor spambots: in de HTML staat nergens een leesbaar adres.
+# Een link wordt href="#" met het adres gecodeerd in data-m; zichtbare tekst wordt
+# "naam (at) dvsa.nl". site.js zet het echte adres terug zodra de pagina geladen is.
+MAIL_RE = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+
+
+def mail_code(adres):
+    import base64
+    return base64.b64encode(adres[::-1].encode()).decode()
+
+
+def mail_tekst(adres):
+    naam, dom = adres.split('@', 1)
+    return '%s (at) %s' % (naam, dom)
+
+
+def verberg_mail(html):
+    def in_tag(tag):
+        def href(m):
+            adres, q = m.group(1), m.group(2) or ''
+            return 'href="#" data-m="%s"%s' % (mail_code(adres), (' data-q="%s"' % q[1:]) if q else '')
+        tag = re.sub(r'href="mailto:([^"?]+)(\?[^"]*)?"', href, tag)
+        return MAIL_RE.sub(lambda m: mail_tekst(m.group(0)), tag)
+    def in_tekst(t):
+        return MAIL_RE.sub(lambda m: '<span data-m="%s">%s</span>' % (mail_code(m.group(0)), mail_tekst(m.group(0))), t)
+    uit = []
+    for deel in re.split(r'(<script\b.*?</script>|<style\b.*?</style>)', html, flags=re.S):
+        if deel.startswith('<script') or deel.startswith('<style'):
+            uit.append(deel)
+            continue
+        for stuk in re.split(r'(<[^>]+>)', deel):
+            uit.append(in_tag(stuk) if stuk.startswith('<') else in_tekst(stuk))
+    return ''.join(uit)
+
+
 def schrijf(pad, inhoud):
     vol = os.path.join(DIST, pad.strip('/'), 'index.html') if not pad.endswith('.html') else os.path.join(DIST, pad.strip('/'))
     os.makedirs(os.path.dirname(vol), exist_ok=True)
-    open(vol, 'w', encoding='utf-8').write(inhoud)
+    open(vol, 'w', encoding='utf-8').write(verberg_mail(inhoud))
 
 
 def kantine_kaart():
