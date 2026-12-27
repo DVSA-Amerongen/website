@@ -142,3 +142,64 @@
     }
   });
 })();
+
+// Vuurwerk bij het openen van een pagina (aan te zetten via de melding in het beheerscherm, met einddatum)
+(function () {
+  var tot = document.body.getAttribute('data-vuurwerk-tot');
+  if (tot === null) return;
+  var vandaag = new Date().toISOString().slice(0, 10);
+  if (tot && vandaag > tot) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = document.createElement('canvas'), x = c.getContext('2d');
+  if (!x) return;
+  c.setAttribute('aria-hidden', 'true');
+  c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999';
+  document.body.appendChild(c);
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), W, H, S;
+  function maat() { W = innerWidth; H = innerHeight; S = Math.max(0.6, Math.min(W, H) / 700); c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  maat(); addEventListener('resize', maat);
+  var kleuren = ['#FFD21F', '#ffffff', '#4DA3FF', '#FFD21F', '#FF8A3D', '#9AD1FF', '#FFE680'];
+  var pijlen = [], vonken = [], DUUR = 3800, EIND = 5600, begin = null, vorige = null, volgende = 0;
+  function lanceer() {
+    var doelY = H * (0.12 + Math.random() * 0.33);
+    pijlen.push({ x: W * (0.1 + Math.random() * 0.8), y: H + 10, doelY: doelY, v: (H - doelY) / 0.75, kleur: kleuren[Math.floor(Math.random() * kleuren.length)] });
+  }
+  function knal(p) {
+    var n = 90 + Math.floor(Math.random() * 50), snel = (150 + Math.random() * 110) * S, ring = Math.random() < 0.35;
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * Math.PI * 2 + Math.random() * 0.08, v = snel * (ring ? 0.95 + Math.random() * 0.1 : 0.35 + Math.random() * 0.7);
+      vonken.push({ x: p.x, y: p.y, px: p.x, py: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, leven: 1, duur: 1.2 + Math.random() * 0.8, kleur: Math.random() < 0.18 ? '#ffffff' : p.kleur });
+    }
+  }
+  function stap(nu) {
+    if (begin === null) { begin = vorige = nu; }
+    var dt = Math.min(0.05, (nu - vorige) / 1000), t = nu - begin; vorige = nu;
+    // donkere sluier: maakt het vuurwerk zichtbaar, vervaagt aan het eind
+    var sluier = t < 400 ? t / 400 : t > EIND - 900 ? Math.max(0, (EIND - t) / 900) : 1;
+    x.clearRect(0, 0, W, H);
+    x.fillStyle = 'rgba(14,26,51,' + (0.5 * sluier) + ')'; x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'lighter';
+    if (t < DUUR && t >= volgende) { lanceer(); if (Math.random() < 0.6) lanceer(); volgende = t + 220 + Math.random() * 300; }
+    pijlen = pijlen.filter(function (p) {
+      p.y -= p.v * dt;
+      x.globalAlpha = 0.9; x.fillStyle = p.kleur; x.beginPath(); x.arc(p.x, p.y, 2.4 * S, 0, 7); x.fill();
+      x.globalAlpha = 0.3; x.fillRect(p.x - 1, p.y, 2, 26 * S);
+      if (p.y <= p.doelY) { knal(p); return false; }
+      return true;
+    });
+    vonken = vonken.filter(function (v) {
+      v.px = v.x; v.py = v.y;
+      var rem = Math.pow(0.35, dt);
+      v.vx *= rem; v.vy = v.vy * rem + 90 * S * dt;
+      v.x += v.vx * dt; v.y += v.vy * dt; v.leven -= dt / v.duur;
+      if (v.leven <= 0) return false;
+      x.globalAlpha = Math.min(1, v.leven * 1.4) * sluier;
+      x.strokeStyle = v.kleur; x.lineWidth = (1.6 + v.leven * 2.6) * S; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(v.px, v.py); x.lineTo(v.x, v.y); x.stroke();
+      return true;
+    });
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    if (t < EIND) requestAnimationFrame(stap); else c.remove();
+  }
+  requestAnimationFrame(stap);
+})();

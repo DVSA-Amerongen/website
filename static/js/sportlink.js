@@ -90,7 +90,14 @@
       return Promise.all([haal('uitslagen', { aantaldagen: 60, eigenwedstrijden: 'JA' }), verslagen()]).then(function (res) {
         var d = res[0], vl = res[1];
         var w = lijst(d).filter(teamFilter(team)).sort(function (a, b) { return (datum(b) || 0) - (datum(a) || 0); })[0];
-        if (!w) { el.innerHTML = '<p class="laden">Nog geen uitslag dit seizoen.</p>'; return; }
+        if (!w) {
+          // Sportlink geeft alleen uitslagen van de laatste week of twee; daarna (zoals in de winterstop) het laatste wedstrijdverslag
+          var nt = norm(team), lv = vl.filter(function (x) { return x.score && (norm(x.thuis) === nt || norm(x.uit) === nt); }).sort(function (a, b) { return String(b.datum).localeCompare(String(a.datum)); })[0];
+          if (!lv) { el.innerHTML = '<p class="laden">Nog geen uitslag dit seizoen.</p>'; return; }
+          el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600"><span>' + esc(lv.thuis) + '</span><span class="cijfer" style="font-size:34px">' + esc(lv.score.replace(/\s*[–-]\s*/, '-')) + '</span><span>' + esc(lv.uit) + '</span></div><span style="font-size:14px;color:var(--grijs)">' + dagTekst(new Date(lv.datum + 'T12:00:00')) + '</span>' +
+            '<a class="btn btn-blauw" href="' + lv.url + '" style="margin-top:12px;padding:10px 18px;font-size:15px;width:100%">Lees het wedstrijdverslag →</a>';
+          return;
+        }
         var r = resultaat(w);
         el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600"><span>' + esc(v(w, 'thuisteam')) + '</span><span class="cijfer" style="font-size:34px">' + (r ? r.score : esc(v(w, 'uitslag'))) + '</span><span>' + esc(v(w, 'uitteam')) + '</span></div><span style="font-size:14px;color:var(--grijs)">' + dagTekst(datum(w)) + '</span>';
         var vs = vindVerslag(vl, w);

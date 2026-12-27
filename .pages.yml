@@ -97,6 +97,9 @@ content:
       - name: dia_alt
         label: Korte omschrijving van de poster
         type: string
+      - name: vuurwerk
+        label: Vuurwerk bij het openen van een pagina (bijv. rond oud en nieuw)
+        type: boolean
 
   - name: sponsors
     label: Sponsoren
