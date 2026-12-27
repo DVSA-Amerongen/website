@@ -260,7 +260,7 @@ def layout(titel, inhoud, actief=None, beschrijving='', melding=False, scripts=(
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
 </head>
-<body>
+<body{vuurwerk}>
 <a class="sr" href="#inhoud">Naar de inhoud</a>
 {mel}
 <header class="kop"><div class="wrap">
@@ -275,7 +275,7 @@ def layout(titel, inhoud, actief=None, beschrijving='', melding=False, scripts=(
 {js}
 </body>
 </html>
-'''.format(ogimg=e(afbeelding if afbeelding.startswith('http') else 'https://www.dvsa.nl' + afbeelding), titel=e(titel), besch=e(beschrijving or 'Voetbalvereniging DVSA (Door Vriendschap Sterk Amerongen) op Sportpark De Burgwal in Amerongen.'),
+'''.format(vuurwerk=(' data-vuurwerk-tot="%s"' % e(SITE['melding'].get('tot') or '')) if (melding_actief() and SITE['melding'].get('vuurwerk')) else '', ogimg=e(afbeelding if afbeelding.startswith('http') else 'https://www.dvsa.nl' + afbeelding), titel=e(titel), besch=e(beschrijving or 'Voetbalvereniging DVSA (Door Vriendschap Sterk Amerongen) op Sportpark De Burgwal in Amerongen.'),
            mel=mel, nav=nav, inhoud=inhoud, voet=voet, js=js)
 
 
@@ -867,7 +867,7 @@ def main():
     for n in NIEUWS:
         if n.get('uitslag') and n['uitslag'].count('|') == 2:
             th, sc, ui = [x.strip() for x in n['uitslag'].split('|')]
-            verslagen.append({'thuis': th, 'uit': ui, 'datum': str(n['date']), 'url': n['url'], 'titel': n['titel'], 'categorie': n.get('categorie', '')})
+            verslagen.append({'thuis': th, 'uit': ui, 'score': sc, 'datum': str(n['date']), 'url': n['url'], 'titel': n['titel'], 'categorie': n.get('categorie', '')})
     json.dump(verslagen, open(os.path.join(DIST, 'data', 'verslagen.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     # verslagen per team: via 'team:' in het bericht of de teamnamen in 'uitslag:'
     teamverslagen = []
