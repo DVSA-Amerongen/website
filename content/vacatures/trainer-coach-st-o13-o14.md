@@ -5,6 +5,7 @@ uren: Twee trainingen per week en de wedstrijd op zaterdag
 plek: Maandag- en woensdagavond, zaterdag wedstrijd
 kort: Voor de samengestelde teams O13-1 en O14-1 van DVSA en HDS zoeken we een enthousiaste trainer-coach. Een KNVB-trainerscursus wordt vergoed.
 contact: tcjeugd@vvhds.nl
+dia: /img/nieuws/trainer-gezocht-st-o13-o14.jpg
 ---
 Ben jij een enthousiaste voetbaltrainer die graag met jeugdspelers werkt en het leuk vindt om een jonge groep verder te ontwikkelen? Dan zijn we op zoek naar jou!
 

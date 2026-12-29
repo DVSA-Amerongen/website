@@ -423,6 +423,11 @@ def home():
 <div class="dia"><div class="logomuur"><div class="logomuur-kop"><b>Samen maken we DVSA mogelijk</b><a href="/sponsoren/" style="font-weight:700;color:var(--geel)">Alle sponsoren →</a></div><div class="logomuur-raster">{muur}</div></div></div>'''.format(collage=collage, muur=muur)
     if melding_actief() and m.get('dia'):
         dias += '\n<div class="dia"><a class="poster-dia" href="%s"><img src="%s" alt="%s"></a></div>' % (e(m['link']), e(m['dia']), e(m.get('dia_alt') or m.get('kop', '')))
+    # vacatures met een afbeelding komen als tweede dia in de carrousel
+    vac_dias = ''.join('\n<div class="dia"><a class="poster-dia" href="%s"><img src="%s" alt="%s"></a></div>' % (e(v['url']), e(v['dia']), e('Vacature: ' + v['titel'])) for v in VACATURES if v.get('dia'))
+    if vac_dias:
+        eerste = dias.index('</div>') + len('</div>')
+        dias = dias[:eerste] + vac_dias + dias[eerste:]
     n_dia = dias.count('class="dia')
     stippen = ''.join('<button aria-label="Dia %d"><span></span></button>' % (i + 1) for i in range(n_dia))
     chips = ''.join(sponsor_tegel(s, 'chip') for s in SPONSORS) * 2

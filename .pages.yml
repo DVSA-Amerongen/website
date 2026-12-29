@@ -261,6 +261,12 @@ content:
         label: Mailadres voor reacties
         type: string
         default: secretaris@dvsa.nl
+      - name: dia
+        label: Afbeelding in de carrousel op de homepage (optioneel, liggend formaat)
+        type: image
+        options:
+          input: static/img/nieuws
+          output: /img/nieuws
       - name: body
         label: Vacaturetekst
         description: Laat een witregel tussen alinea's. Een tussenkopje begin je met ## en een spatie, een opsomming met - en een spatie.
